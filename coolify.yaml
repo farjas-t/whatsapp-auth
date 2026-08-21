@@ -1,0 +1,28 @@
+# Coolify / Nixpacks Deployment Specification for WhatsApp Auth Microservice
+version: '3.8'
+
+services:
+  app:
+    image: node:22-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - DATA_DIR=/app/data
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - BASE_URL=${COOLIFY_URL:-http://localhost:3000}
+      - LOG_LEVEL=info
+    volumes:
+      - whatsapp_auth_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: always
+
+volumes:
+  whatsapp_auth_data:
+    name: whatsapp_auth_data
